@@ -7,60 +7,68 @@
 <style>
 body { margin: 0; font-family: sans-serif; overflow: hidden; }
 #map { height: 100vh; width: 100vw; background: #1f2937; }
-#search-box { position: fixed; top: 12px; left: 55px; right: 55px; z-index: 1000; display: flex; }
-#search-input { flex: 1; padding: 11px 15px; border-radius: 25px; border: none; font-size: 15px; box-shadow: 0 3px 10px rgba(0,0,0,0.35); outline: none; }
+#top-bar { position: fixed; top: 12px; left: 52px; right: 52px; z-index: 1000; display: flex; gap: 6px; }
+#search-input { flex: 1; padding: 11px 14px; border-radius: 25px; border: none; font-size: 14px; box-shadow: 0 3px 10px rgba(0,0,0,0.35); outline: none; min-width: 0; }
+#lang-btn { background: #111827; color: #fbbf24; border: 1px solid #4b5563; padding: 0 12px; border-radius: 25px; font-weight: bold; font-size: 13px; box-shadow: 0 3px 10px rgba(0,0,0,0.35); white-space: nowrap; }
 #guide-btn { position: fixed; bottom: 76px; left: 12px; z-index: 1000; background: #1f2937; color: white; border: 1px solid #4b5563; padding: 10px 14px; border-radius: 50px; font-size: 13px; font-weight: bold; box-shadow: 0 4px 12px rgba(0,0,0,0.35); }
+#sos-btn { position: fixed; bottom: 76px; right: 12px; z-index: 1000; background: #dc2626; color: white; border: 2px solid #fecaca; padding: 10px 14px; border-radius: 50px; font-size: 13px; font-weight: bold; box-shadow: 0 4px 12px rgba(0,0,0,0.45); }
 #legend-popup { display: none; position: fixed; bottom: 122px; left: 12px; z-index: 1001; background: rgba(17,24,39,0.95); color: white; padding: 12px 14px; border-radius: 12px; font-size: 13px; line-height: 1.8; box-shadow: 0 6px 18px rgba(0,0,0,0.5); border: 1px solid #374151; }
 .dot-line { display: inline-block; width: 18px; height: 4px; margin-right: 8px; vertical-align: middle; border-radius: 2px; }
 #suggest-btn { position: fixed; bottom: 20px; left: 12px; z-index: 1000; background: #111827; color: white; border: 1px solid #4b5563; padding: 13px 15px; border-radius: 50px; font-size: 14px; font-weight: bold; box-shadow: 0 4px 12px rgba(0,0,0,0.35); }
 #gps-btn { position: fixed; bottom: 20px; right: 12px; z-index: 1000; background: #2563eb; color: white; border: none; padding: 13px 16px; border-radius: 50px; font-size: 14px; font-weight: bold; box-shadow: 0 4px 12px rgba(0,0,0,0.35); }
 #gps-btn.tracking { background: #16a34a; }
-#modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 2000; align-items: center; justify-content: center; padding: 16px; }
+.modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 2000; align-items: center; justify-content: center; padding: 16px; }
 .modal-card { background: white; width: 100%; max-width: 360px; border-radius: 14px; padding: 18px; box-shadow: 0 10px 25px rgba(0,0,0,0.4); }
 .modal-card input, .modal-card select { width: 100%; box-sizing: border-box; padding: 11px; margin-bottom: 10px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; }
 .photo-tip { background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; padding: 8px 10px; border-radius: 8px; font-size: 12px; margin-bottom: 10px; }
 .modal-actions { display: flex; gap: 8px; }
 .btn-send { flex: 1; background: #16a34a; color: white; border: none; padding: 12px; border-radius: 8px; font-weight: bold; }
 .btn-cancel { background: #e5e7eb; color: #111827; border: none; padding: 12px 14px; border-radius: 8px; font-weight: bold; }
+.sos-link { display: block; text-align: center; text-decoration: none; padding: 12px; border-radius: 10px; font-weight: bold; font-size: 15px; margin-bottom: 8px; color: white; }
 .blue-dot { width: 16px; height: 16px; background: #2563eb; border: 3px solid white; border-radius: 50%; box-shadow: 0 0 10px rgba(37,99,235,0.9); }
 .nav-link { display: inline-block; margin-top: 8px; background: #16a34a; color: white !important; text-decoration: none; padding: 6px 12px; border-radius: 6px; font-weight: bold; font-size: 13px; }
 </style>
 </head>
 <body>
-<div id="search-box"><input id="search-input" type="text" placeholder="🔍 Search Owner, House No, Place, or Road..." onkeyup="searchMap()" /></div>
-<div id="map"></div>
-<div id="legend-popup">
-  <div style="font-weight:bold;margin-bottom:4px;border-bottom:1px solid #374151;padding-bottom:4px;">🛣️ Road Color Guide</div>
-  <div><span class="dot-line" style="background:#ffffff;"></span>General Road</div>
-  <div><span class="dot-line" style="background:#38bdf8;"></span>Clean / Paved Road</div>
-  <div><span class="dot-line" style="background:#22c55e;"></span>🏍️🚲 Bike & Cycle Only</div>
-  <div><span class="dot-line" style="background:#f97316;"></span>🚗 4-Wheeler Friendly</div>
-  <div><span class="dot-line" style="background:#ef4444;"></span>🪧 Road Closed</div>
+<div id="top-bar">
+  <input id="search-input" type="text" placeholder="🔍 Search Owner, House, Place..." onkeyup="searchMap()" />
+  <button id="lang-btn" onclick="toggleLang()">বাংলা</button>
 </div>
+<div id="map"></div>
+<div id="legend-popup"></div>
 <button id="guide-btn" onclick="toggleLegend()">🗺️ Road Guide</button>
+<button id="sos-btn" onclick="openSOS()">🚨 SOS</button>
 <button id="suggest-btn" onclick="openModal()">➕ Suggest Update</button>
 <button id="gps-btn" onclick="toggleGPS()">📍 My Live GPS</button>
-<div id="modal">
+
+<!-- Suggest Update Modal -->
+<div id="modal" class="modal-bg">
   <div class="modal-card">
-    <h3 style="margin:0 0 6px;">Submit Update for Approval</h3>
-    <p style="margin:0 0 10px;font-size:12px;color:#4b5563;">Verified by Admin (Suman Patra) before publishing on the map.</p>
-    <select id="req-type" onchange="updateFormFields()">
-      <option value="house">🏠 Add My House / Gate Photo</option>
-      <option value="place">🏪 Add Missing Place (Tea Shop, School, Landmark)</option>
-      <option value="closed">🪧 Report Road Closed</option>
-    </select>
-    <div id="dynamic-fields">
-      <input id="f1" type="text" placeholder="Owner Name *" />
-      <input id="f2" type="text" placeholder="House Number (if any)" />
-      <input id="f3" type="text" placeholder="Nearest Landmark (Temple, Pond, Club...)" />
-      <div class="photo-tip">📸 <b>Gate Photo:</b> After tapping Send, attach your front gate/house photo right inside WhatsApp!</div>
-    </div>
+    <h3 id="m-title" style="margin:0 0 6px;">Submit Update for Approval</h3>
+    <p id="m-sub" style="margin:0 0 10px;font-size:12px;color:#4b5563;">Verified by Admin (Suman Patra) before publishing on the map.</p>
+    <select id="req-type" onchange="updateFormFields()"></select>
+    <div id="dynamic-fields"></div>
     <div class="modal-actions">
-      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
-      <button class="btn-send" id="send-btn" onclick="sendForApproval()">📲 Send via WhatsApp</button>
+      <button id="m-cancel" class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button id="send-btn" class="btn-send" onclick="sendForApproval()">📲 Send via WhatsApp</button>
     </div>
   </div>
 </div>
+
+<!-- Emergency SOS Modal -->
+<div id="sos-modal" class="modal-bg">
+  <div class="modal-card">
+    <h3 id="sos-title" style="margin:0 0 6px;color:#dc2626;">🚨 Emergency Help & SOS</h3>
+    <p id="sos-sub" style="margin:0 0 12px;font-size:12px;color:#4b5563;">Tap to call free emergency services or share your live GPS location on WhatsApp.</p>
+    <a class="sos-link" href="tel:112" style="background:#dc2626;" id="sos-112">📞 Call 112 (Police / Fire / Emergency)</a>
+    <a class="sos-link" href="tel:108" style="background:#ea580c;" id="sos-108">🚑 Call 108 (Free Ambulance)</a>
+    <a class="sos-link" href="tel:1098" style="background:#2563eb;" id="sos-1098">👶 Call 1098 (Child Helpline)</a>
+    <button class="sos-link" style="background:#16a34a;border:none;width:100%;" id="sos-wa" onclick="shareEmergencyWA()">📲 Share My Live Location on WhatsApp</button>
+    <button class="btn-cancel" style="width:100%;margin-top:4px;" id="sos-close" onclick="closeSOS()">Close</button>
+  </div>
+</div>
+
 <script src="app.js"></script>
 </body>
 </html>
+

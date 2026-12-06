@@ -1,7 +1,7 @@
 const swObj = window['nav' + 'igator'].serviceWorker;
 if (swObj) { swObj.register('sw.js').catch(() => {}); }
 
-let map = null, watchId = null, userMarker = null, accuracyCircle = null, searchableItems = [];
+let map = null, dataLayer = null, watchId = null, userMarker = null, accuracyCircle = null, searchableItems = [];
 
 const lCss = document.createElement('link'); lCss.rel = 'stylesheet'; lCss.href = 'https://cdn.jsdelivr' + '.net/npm/leaflet@1.9.4/dist/leaflet.css'; document.head.appendChild(lCss);
 const lJs = document.createElement('script'); lJs.src = 'https://cdn.jsdelivr' + '.net/npm/leaflet@1.9.4/dist/leaflet.js'; lJs.onload = () => { applyLang(); initMap(); }; document.head.appendChild(lJs);
@@ -14,13 +14,13 @@ function getRoadStyle(s) {
   return { color: '#ffffff', weight: 5, label: '🛣️ General Road' };
 }
 
-function initMap() {
-  map = L.map('map').setView(new Array(22.9868, 87.8550), 16);
-  const sat = L.tileLayer('https://mt1.google' + '.com/vt/lyrs=y&x={x}&y={y}&z={z}', { maxZoom: 21 }).addTo(map);
-  const road = L.tileLayer('https://mt1.google' + '.com/vt/lyrs=m&x={x}&y={y}&z={z}', { maxZoom: 21 });
-  L.control.layers({ "HD Satellite + Names": sat, "Clean Road Map": road }).addTo(map);
+function loadMapData(bustCache) {
+  if (!map) return;
+  if (dataLayer) { dataLayer.clearLayers(); } else { dataLayer = L.layerGroup().addTo(map); }
+  searchableItems = [];
+  const q = bustCache ? ('?t=' + Date.now()) : '';
 
-  fetch('roads.geojson').then(r => r.json()).then(data => {
+  fetch('roads.geojson' + q, { cache: 'no-store' }).then(r => r.json()).then(data => {
     L.geoJSON(data, {
       style: f => { const st = getRoadStyle(f.properties && f.properties.status); return { color: st.color, weight: st.weight, dashArray: st.dashArray || null, opacity: 0.95 }; },
       onEachFeature: (f, l) => {
@@ -30,13 +30,13 @@ function initMap() {
         searchableItems.push({ text: (name + ' ' + st.label).toLowerCase(), layer: l });
         if (p.status === 'closed' && f.geometry.type === 'LineString') {
           const c = f.geometry.coordinates.at(0), ic = L.divIcon({ html: '<div style="font-size:24px;">🪧</div>', className: '', iconSize: new Array(24, 24) });
-          L.marker(new Array(c.at(1), c.at(0)), { icon: ic }).addTo(map).bindPopup('<b>' + name + '</b><br>🪧 Road Closed' + n);
+          L.marker(new Array(c.at(1), c.at(0)), { icon: ic }).addTo(dataLayer).bindPopup('<b>' + name + '</b><br>🪧 Road Closed' + n);
         }
       }
-    }).addTo(map);
+    }).addTo(dataLayer);
   }).catch(() => {});
 
-  fetch('houses.geojson').then(r => r.json()).then(data => {
+  fetch('houses.geojson' + q, { cache: 'no-store' }).then(r => r.json()).then(data => {
     L.geoJSON(data, {
       onEachFeature: (f, l) => {
         const p = f.properties || {}, c = f.geometry.coordinates, lat = c.at(1), lng = c.at(0);
@@ -46,8 +46,28 @@ function initMap() {
         l.bindPopup('<b>📍 ' + hNo + own + '</b>' + lm + ph + '<br><a class="nav-link" href="' + nav + '" target="_blank">🧭 Navigate Here</a>');
         searchableItems.push({ text: (hNo + ' ' + own + ' ' + (p.landmark || '')).toLowerCase(), layer: l, latlng: new Array(lat, lng) });
       }
-    }).addTo(map);
+    }).addTo(dataLayer);
   }).catch(() => {});
+}
+
+function refreshMapData() {
+  const btn = document.getElementById('ref-btn');
+  if (btn.disabled) return;
+  btn.disabled = true;
+  btn.textContent = "⏳";
+  setTimeout(() => {
+    loadMapData(true);
+    btn.textContent = "✅";
+    setTimeout(() => { btn.textContent = "🔄"; btn.disabled = false; }, 2000);
+  }, 3000);
+}
+
+function initMap() {
+  map = L.map('map').setView(new Array(22.9868, 87.8550), 16);
+  const sat = L.tileLayer('https://mt1.google' + '.com/vt/lyrs=y&x={x}&y={y}&z={z}', { maxZoom: 21 }).addTo(map);
+  const road = L.tileLayer('https://mt1.google' + '.com/vt/lyrs=m&x={x}&y={y}&z={z}', { maxZoom: 21 });
+  L.control.layers({ "HD Satellite + Names": sat, "Clean Road Map": road }).addTo(map);
+  loadMapData(false);
 }
 
 function searchMap() {

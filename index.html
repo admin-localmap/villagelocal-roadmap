@@ -52,26 +52,24 @@
     document.head.appendChild(lJs);
 
     function initMap() {
-      map = L.map('map').setView([22.9868, 87.8550], 15);
+      map = L.map('map').setView([22.9868, 87.8550], 16);
 
-      const osmUrl = 'https://tile.openstreetmap' + '.org/{z}/{x}/{y}.png';
-      const esriUrl = 'https://server.arcgisonline' + '.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
+      const hybridUrl = 'https://mt1.google' + '.com/vt/lyrs=y&x={x}&y={y}&z={z}';
+      const streetUrl = 'https://mt1.google' + '.com/vt/lyrs=m&x={x}&y={y}&z={z}';
 
-      const streets = L.tileLayer(osmUrl, {
-        maxZoom: 20,
-        maxNativeZoom: 18,
-        attribution: '© OpenStreetMap'
-      });
-
-      const satellite = L.tileLayer(esriUrl, {
-        maxZoom: 20,
-        maxNativeZoom: 16,
-        attribution: '© Esri'
+      const satelliteLabels = L.tileLayer(hybridUrl, {
+        maxZoom: 21,
+        attribution: '© Map Data'
       }).addTo(map);
 
+      const roadMap = L.tileLayer(streetUrl, {
+        maxZoom: 21,
+        attribution: '© Map Data'
+      });
+
       L.control.layers({
-        "Satellite View": satellite,
-        "Road Map": streets
+        "HD Satellite + Names": satelliteLabels,
+        "Clean Road Map": roadMap
       }).addTo(map);
 
       fetch('roads.geojson')
@@ -128,7 +126,7 @@
             const dotIcon = L.divIcon({ className: 'blue-dot', iconSize: [22, 22] });
             userMarker = L.marker([lat, lng], { icon: dotIcon }).addTo(map);
             accuracyCircle = L.circle([lat, lng], { radius: acc, color: '#2563eb', fillOpacity: 0.1, weight: 1 }).addTo(map);
-            map.setView([lat, lng], 16);
+            map.setView([lat, lng], 18);
           } else {
             userMarker.setLatLng([lat, lng]);
             accuracyCircle.setLatLng([lat, lng]).setRadius(acc);

@@ -3,9 +3,11 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Village Local Roadmap - By Suman Patra</title>
+<title>Local Village Roadmap - By Suman Patra</title>
 <style>
-body { margin: 0; font-family: sans-serif; overflow: hidden; }
+body { margin: 0; font-family: sans-serif; overflow: hidden; background: #091326; }
+#splash { position: fixed; inset: 0; z-index: 9999; background: #091326; display: flex; align-items: center; justify-content: center; transition: opacity 0.6s ease; }
+#splash img { width: 100%; height: 100%; object-fit: cover; }
 #map { height: 100vh; width: 100vw; background: #1f2937; }
 #top-bar { position: fixed; top: 12px; left: 52px; right: 52px; z-index: 1000; display: flex; gap: 6px; }
 #search-input { flex: 1; padding: 11px 14px; border-radius: 25px; border: none; font-size: 14px; box-shadow: 0 3px 10px rgba(0,0,0,0.35); outline: none; min-width: 0; }
@@ -34,6 +36,7 @@ body { margin: 0; font-family: sans-serif; overflow: hidden; }
 </style>
 </head>
 <body>
+<div id="splash"><img src="splash.png" alt="Local Village Roadmap"></div>
 <div id="top-bar">
   <input id="search-input" type="text" placeholder="🔍 Search Owner, House, Place..." onkeyup="searchMap()" />
   <button id="lang-btn" onclick="toggleLang()">বাংলা</button>
@@ -71,9 +74,14 @@ body { margin: 0; font-family: sans-serif; overflow: hidden; }
     <button class="btn-cancel" style="width:100%;margin-top:4px;" id="sos-close" onclick="closeSOS()">Close</button>
   </div>
 </div>
+<script>
+setTimeout(() => {
+  const s = document.getElementById('splash');
+  if (s) { s.style.opacity = '0'; setTimeout(() => s.remove(), 600); }
+}, 7000);
+</script>
 <script src="lang.js"></script>
 <script src="ui.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
-

@@ -65,7 +65,7 @@
 
       const satellite = L.tileLayer(esriUrl, {
         maxZoom: 20,
-        maxNativeZoom: 17,
+        maxNativeZoom: 16,
         attribution: '© Esri'
       }).addTo(map);
 
@@ -128,7 +128,7 @@
             const dotIcon = L.divIcon({ className: 'blue-dot', iconSize: [22, 22] });
             userMarker = L.marker([lat, lng], { icon: dotIcon }).addTo(map);
             accuracyCircle = L.circle([lat, lng], { radius: acc, color: '#2563eb', fillOpacity: 0.1, weight: 1 }).addTo(map);
-            map.setView([lat, lng], 17);
+            map.setView([lat, lng], 16);
           } else {
             userMarker.setLatLng([lat, lng]);
             accuracyCircle.setLatLng([lat, lng]).setRadius(acc);

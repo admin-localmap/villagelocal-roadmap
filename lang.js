@@ -10,8 +10,9 @@ const TXT = {
     photoTip: "📸 <b>Gate Photo:</b> After tapping Send, attach your front gate/house photo right inside WhatsApp!",
     fPlace1: "Place Name (e.g., Maa Tara Tea Shop) *", fPlace2: "Category (Tea Shop, School, Medical, Temple...)", fPlace3: "Nearest Landmark / Extra Note",
     fClosed1: "Road or Shortcut Name *", fClosed2: "Reason Why Closed (Waterlogged, Repair...) *", fClosed3: "Nearest Landmark (Optional)",
-    cancel: "Cancel", send: "📲 Send via WhatsApp", sosTitle: "🚨 Emergency Help & SOS",
-    sosSub: "Call free emergency numbers or share live GPS on WhatsApp.",
+    cancel: "Cancel", send: "📲 Send via WhatsApp", sosTitle: "🚨 Emergency & Local Transport",
+    sosSub: "Call local drivers, emergency services, or share live GPS.",
+    btnToto: "🛺 Call Local TOTO Driver ▾", btnOmni: "🚐 Call OMNI / Private Car ▾", callTxt: "📞 Call",
     sos112: "📞 Call 112 (Police / Fire / Emergency)", sos108: "🚑 Call 108 (Free Ambulance)",
     sos1098: "👶 Call 1098 (Child Helpline)", sosWa: "📲 Share My Live Location on WhatsApp", close: "Close"
   },
@@ -26,9 +27,11 @@ const TXT = {
     photoTip: "📸 <b>গেটের ছবি:</b> Send চাপার পর WhatsApp-এ আপনার বাড়ির সামনের গেটের ছবি পাঠিয়ে দিন!",
     fPlace1: "জায়গার নাম (যেমন: মা তারা টি স্টল) *", fPlace2: "ধরণ (চায়ের দোকান, স্কুল, ওষুধের দোকান, মন্দির...)", fPlace3: "কাছের পরিচিত স্থান / অতিরিক্ত তথ্য",
     fClosed1: "রাস্তা বা শর্টকাটের নাম *", fClosed2: "রাস্তা বন্ধ থাকার কারণ (জল জমা, মেরামত...) *", fClosed3: "কাছের পরিচিত স্থান (ঐচ্ছিক)",
-    cancel: "বাতিল", send: "📲 WhatsApp-এ পাঠান", sosTitle: "🚨 জরুরি সাহায্য ও SOS",
-    sosSub: "বিনামূল্যে জরুরি নম্বরে কল করুন বা WhatsApp-এ আপনার লাইভ লোকেশন পাঠান।",
+    cancel: "বাতিল", send: "📲 WhatsApp-এ পাঠান", sosTitle: "🚨 জরুরি সাহায্য ও স্থানীয় গাড়ি",
+    sosSub: "স্থানীয় টোটো বা গাড়ি চালককে কল করুন অথবা লাইভ লোকেশন পাঠান।",
+    btnToto: "🛺 স্থানীয় টোটো চালককে কল করুন ▾", btnOmni: "🚐 ওমনি / প্রাইভেট কার কল করুন ▾", callTxt: "📞 কল",
     sos112: "📞 112 কল করুন (পুলিশ / দমকল / জরুরি)", sos108: "🚑 108 কল করুন (বিনামূল্যে অ্যাম্বুলেন্স)",
     sos1098: "👶 1098 কল করুন (চাইল্ড হেল্পলাইন)", sosWa: "📲 WhatsApp-এ আমার লাইভ লোকেশন পাঠান", close: "বন্ধ করুন"
   }
 };
+

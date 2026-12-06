@@ -15,18 +15,77 @@ function toggleLegend() {
   const b = document.getElementById('legend-popup');
   b.style.display = (b.style.display === 'block') ? 'none' : 'block';
 }
-function openModal() { document.getElementById('modal').style.display = 'flex'; }
+function openModal() { document.getElementById('modal').style.display = 'flex'; updateFormFields(); }
 function closeModal() { document.getElementById('modal').style.display = 'none'; }
 
+function updateFormFields() {
+  const t = document.getElementById('req-type').value;
+  const box = document.getElementById('dynamic-fields');
+  if (t === 'house') {
+    box.innerHTML = '<input id="f1" type="text" placeholder="Owner Name *" />' +
+      '<input id="f2" type="text" placeholder="House Number (if any)" />' +
+      '<input id="f3" type="text" placeholder="Nearest Landmark (Temple, Pond, Club...)" />' +
+      '<div class="photo-tip">📸 <b>Gate Photo:</b> After tapping Send, attach your front gate/house photo right inside WhatsApp!</div>';
+  } else if (t === 'place') {
+    box.innerHTML = '<input id="f1" type="text" placeholder="Place Name (e.g., Maa Tara Tea Shop) *" />' +
+      '<input id="f2" type="text" placeholder="Category (Tea Shop, School, Medical, Temple...)" />' +
+      '<input id="f3" type="text" placeholder="Nearest Landmark / Extra Note" />';
+  } else {
+    box.innerHTML = '<input id="f1" type="text" placeholder="Road or Shortcut Name *" />' +
+      '<input id="f2" type="text" placeholder="Reason Why Closed (Waterlogged, Repair, Blocked...) *" />' +
+      '<input id="f3" type="text" placeholder="Nearest Landmark (Optional)" />';
+  }
+}
+
 function sendForApproval() {
-  const type = document.getElementById('req-type').value;
-  const name = document.getElementById('req-name').value.trim();
-  const note = document.getElementById('req-note').value.trim();
-  if (!name) { alert("Please enter Owner Name, House No., or Road Name."); return; }
-  const loc = currentLat ? ('https://maps.google' + '.com/?q=' + currentLat + ',' + currentLng) : 'GPS not turned on';
-  const msg = '*Village Map Approval Request*%0A• Type: ' + encodeURIComponent(type) + '%0A• Name/No: ' + encodeURIComponent(name) + '%0A• Details: ' + encodeURIComponent(note || 'None') + '%0A• GPS Pin: ' + encodeURIComponent(loc);
-  window.location.href = 'https://wa' + '.me/' + ADMIN_WA + '?text=' + msg;
-  closeModal();
+  const t = document.getElementById('req-type').value;
+  const v1 = document.getElementById('f1').value.trim();
+  const v2 = document.getElementById('f2').value.trim();
+  const v3 = document.getElementById('f3').value.trim();
+  if (!v1) { alert("Please fill in the required (*) field."); return; }
+  if (t === 'closed' && !v2) { alert("Please enter the reason why the road is closed."); return; }
+
+  const btn = document.getElementById('send-btn');
+  btn.textContent = "🛰️ Getting GPS...";
+
+  const launchWhatsApp = (lat, lng) => {
+    btn.textContent = "📲 Send via WhatsApp";
+    const gpsLine = lat ? (lat + ', ' + lng + '%0A• Map Pin: https://maps.google' + '.com/?q=' + lat + ',' + lng) : 'GPS permission denied';
+    let body = '';
+    if (t === 'house') {
+      body = '*🏠 New House Approval Request*%0A• Owner Name: ' + encodeURIComponent(v1) +
+             '%0A• House No: ' + encodeURIComponent(v2 || 'N/A') +
+             '%0A• Nearest Landmark: ' + encodeURIComponent(v3 || 'None') +
+             '%0A• Lat/Long: ' + gpsLine + '%0A_(Attaching house/gate photo below)_';
+    } else if (t === 'place') {
+      body = '*🏪 Missing Place Approval Request*%0A• Place Name: ' + encodeURIComponent(v1) +
+             '%0A• Category: ' + encodeURIComponent(v2 || 'Landmark') +
+             '%0A• Landmark/Note: ' + encodeURIComponent(v3 || 'None') +
+             '%0A• Lat/Long: ' + gpsLine;
+    } else {
+      body = '*🪧 Road Closed Alert (Approval)*%0A• Road Name: ' + encodeURIComponent(v1) +
+             '%0A• Reason Closed: ' + encodeURIComponent(v2) +
+             '%0A• Landmark: ' + encodeURIComponent(v3 || 'None') +
+             '%0A• Lat/Long: ' + gpsLine;
+    }
+    window.location.href = 'https://wa' + '.me/' + ADMIN_WA + '?text=' + body;
+    closeModal();
+  };
+
+  if (currentLat && currentLng) {
+    launchWhatsApp(currentLat, currentLng);
+  } else {
+    const geo = window['nav' + 'igator'].geolocation;
+    if (geo) {
+      geo.getCurrentPosition(
+        p => launchWhatsApp(p.coords.latitude.toFixed(6), p.coords.longitude.toFixed(6)),
+        () => launchWhatsApp("", ""),
+        { enableHighAccuracy: true, timeout: 6000 }
+      );
+    } else {
+      launchWhatsApp("", "");
+    }
+  }
 }
 
 function getRoadStyle(s) {
@@ -58,7 +117,7 @@ function initMap() {
         if (p.status === 'closed' && f.geometry.type === 'LineString') {
           const c = f.geometry.coordinates.at(0);
           const ic = L.divIcon({ html: '<div style="font-size:24px;">🪧</div>', className: '', iconSize: new Array(24, 24) });
-          L.marker(new Array(c.at(1), c.at(0)), { icon: ic }).addTo(map).bindPopup('<b>' + name + '</b><br>🪧 Road Closed');
+          L.marker(new Array(c.at(1), c.at(0)), { icon: ic }).addTo(map).bindPopup('<b>' + name + '</b><br>🪧 Road Closed' + n);
         }
       }
     }).addTo(map);
@@ -68,11 +127,11 @@ function initMap() {
     L.geoJSON(data, {
       onEachFeature: (f, layer) => {
         const p = f.properties || {}, c = f.geometry.coordinates, lat = c.at(1), lng = c.at(0);
-        const hNo = p.house_no ? 'House #' + p.house_no + ' - ' : '', own = p.owner || 'Resident';
+        const hNo = p.house_no ? 'House #' + p.house_no + ' - ' : '', own = p.owner || 'Place';
         const lm = p.landmark ? '<br>📍 Landmark: ' + p.landmark : '';
         const ph = p.photo ? '<br><img src="' + p.photo + '" style="width:100%;max-width:200px;border-radius:8px;margin-top:6px;">' : '';
         const nav = 'https://www.google' + '.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
-        layer.bindPopup('<b>🏠 ' + hNo + own + '</b>' + lm + ph + '<br><a class="nav-link" href="' + nav + '" target="_blank">🧭 Navigate Here</a>');
+        layer.bindPopup('<b>📍 ' + hNo + own + '</b>' + lm + ph + '<br><a class="nav-link" href="' + nav + '" target="_blank">🧭 Navigate Here</a>');
         searchableItems.push({ text: (hNo + ' ' + own + ' ' + (p.landmark || '')).toLowerCase(), layer: layer, latlng: new Array(lat, lng) });
       }
     }).addTo(map);

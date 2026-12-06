@@ -1,7 +1,31 @@
 const ADMIN_WA = "919883665402";
 let lang = "en", currentLat = "", currentLng = "";
 
+const TOTO_DRIVERS = [
+  { name: "Kush Patra", area: "Teskona", phone: "9641135406" },
+  { name: "Sudarshan Patra", area: "Teskona", phone: "8145540978" }
+];
+
+const OMNI_DRIVERS = [
+  { name: "Ashish Kundu", area: "Teskona", phone: "8945967803" },
+  { name: "Alok Mukherjee", area: "Teskona", phone: "9609124970" },
+  { name: "Sushanta Dandapat", area: "Teskona", phone: "9064966058" }
+];
+
 function toggleLang() { lang = (lang === "en") ? "bn" : "en"; applyLang(); }
+
+function renderDrivers(boxId, list) {
+  const callLabel = TXT[lang].callTxt;
+  document.getElementById(boxId).innerHTML = list.map(d =>
+    '<div class="drv-row"><div><b>' + d.name + '</b> (' + d.area + ')<br><span style="color:#475569;">' + d.phone + '</span></div>' +
+    '<a class="call-pill" href="tel:' + d.phone + '">' + callLabel + '</a></div>'
+  ).join('');
+}
+
+function toggleDrv(id) {
+  const el = document.getElementById(id);
+  el.style.display = (el.style.display === 'block') ? 'none' : 'block';
+}
 
 function applyLang() {
   const t = TXT[lang];
@@ -18,11 +42,15 @@ function applyLang() {
   document.getElementById('send-btn').textContent = t.send;
   document.getElementById('sos-title').textContent = t.sosTitle;
   document.getElementById('sos-sub').textContent = t.sosSub;
+  document.getElementById('btn-toto').textContent = t.btnToto;
+  document.getElementById('btn-omni').textContent = t.btnOmni;
   document.getElementById('sos-112').textContent = t.sos112;
   document.getElementById('sos-108').textContent = t.sos108;
   document.getElementById('sos-1098').textContent = t.sos1098;
   document.getElementById('sos-wa').textContent = t.sosWa;
   document.getElementById('sos-close').textContent = t.close;
+  renderDrivers('toto-list', TOTO_DRIVERS);
+  renderDrivers('omni-list', OMNI_DRIVERS);
   const sel = document.getElementById('req-type'), prev = sel.value || 'house';
   sel.innerHTML = '<option value="house">' + t.optHouse + '</option><option value="place">' + t.optPlace + '</option><option value="closed">' + t.optClosed + '</option>';
   sel.value = prev; updateFormFields();
@@ -72,3 +100,4 @@ function sendForApproval() {
     window.location.href = 'https://wa' + '.me/' + ADMIN_WA + '?text=' + body; closeModal();
   });
 }
+

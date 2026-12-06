@@ -7,39 +7,116 @@
   <style>
     body { margin: 0; font-family: sans-serif; }
     #map { height: 100vh; width: 100vw; }
+
+    /* Top Search Bar */
+    #search-box {
+      position: fixed; top: 12px; left: 55px; right: 55px; z-index: 1000;
+      display: flex; gap: 6px;
+    }
+    #search-input {
+      flex: 1; padding: 11px 14px; border-radius: 25px; border: none;
+      font-size: 15px; box-shadow: 0 3px 10px rgba(0,0,0,0.35); outline: none;
+    }
+
+    /* Compact Legend Box */
+    #legend {
+      position: fixed; bottom: 85px; left: 12px; z-index: 1000;
+      background: rgba(17, 24, 39, 0.9); color: white; padding: 8px 11px;
+      border-radius: 10px; font-size: 12px; line-height: 1.6;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.4);
+    }
+    .dot-line { display: inline-block; width: 16px; height: 4px; margin-right: 6px; vertical-align: middle; border-radius: 2px; }
+
+    /* Floating Bottom Buttons */
     #gps-btn {
-      position: fixed;
-      bottom: 25px;
-      right: 15px;
-      z-index: 1000;
-      background: #2563eb;
-      color: white;
-      border: none;
-      padding: 14px 18px;
-      border-radius: 50px;
-      font-size: 16px;
-      font-weight: bold;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.35);
-      cursor: pointer;
+      position: fixed; bottom: 22px; right: 12px; z-index: 1000;
+      background: #2563eb; color: white; border: none; padding: 13px 16px;
+      border-radius: 50px; font-size: 15px; font-weight: bold;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.35); cursor: pointer;
     }
     #gps-btn.tracking { background: #16a34a; }
+
+    #suggest-btn {
+      position: fixed; bottom: 22px; left: 12px; z-index: 1000;
+      background: #111827; color: white; border: 1px solid #4b5563;
+      padding: 13px 14px; border-radius: 50px; font-size: 14px; font-weight: bold;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.35); cursor: pointer;
+    }
+
+    /* Suggestion Modal (Sent Only to Admin for Approval) */
+    #modal {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65);
+      z-index: 2000; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-card {
+      background: white; width: 100%; max-width: 360px; border-radius: 14px;
+      padding: 18px; box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+    }
+    .modal-card h3 { margin: 0 0 8px; font-size: 18px; }
+    .modal-card p { margin: 0 0 12px; font-size: 12px; color: #4b5563; }
+    .modal-card input, .modal-card select {
+      width: 100%; box-sizing: border-box; padding: 10px; margin-bottom: 10px;
+      border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px;
+    }
+    .modal-actions { display: flex; gap: 8px; }
+    .btn-send { flex: 1; background: #16a34a; color: white; border: none; padding: 11px; border-radius: 8px; font-weight: bold; }
+    .btn-cancel { background: #e5e7eb; color: #111827; border: none; padding: 11px 14px; border-radius: 8px; }
+
+    /* Live Blue Dot */
     .blue-dot {
-      width: 16px;
-      height: 16px;
-      background: #2563eb;
-      border: 3px solid white;
-      border-radius: 50%;
-      box-shadow: 0 0 10px rgba(37, 99, 235, 0.8);
+      width: 16px; height: 16px; background: #2563eb; border: 3px solid white;
+      border-radius: 50%; box-shadow: 0 0 10px rgba(37, 99, 235, 0.8);
+    }
+    .nav-link {
+      display: inline-block; margin-top: 8px; background: #16a34a; color: white !important;
+      text-decoration: none; padding: 6px 12px; border-radius: 6px; font-weight: bold; font-size: 13px;
     }
   </style>
 </head>
 <body>
+  <div id="search-box">
+    <input id="search-input" type="text" placeholder="🔍 Search Owner, House No, or Road..." onkeyup="searchMap()" />
+  </div>
+
   <div id="map"></div>
+
+  <div id="legend">
+    <div><span class="dot-line" style="background:#ffffff;"></span>General Road</div>
+    <div><span class="dot-line" style="background:#38bdf8;"></span>Clean Road</div>
+    <div><span class="dot-line" style="background:#22c55e;"></span>🏍️🚲 Bike / Cycle Only</div>
+    <div><span class="dot-line" style="background:#f97316;"></span>🚗 4-Wheeler Friendly</div>
+    <div><span class="dot-line" style="background:#ef4444;"></span>🪧 Road Closed</div>
+  </div>
+
+  <button id="suggest-btn" onclick="openModal()">➕ Suggest Update</button>
   <button id="gps-btn" onclick="toggleGPS()">📍 My Live GPS</button>
 
+  <!-- Admin Approval Suggestion Popup -->
+  <div id="modal">
+    <div class="modal-card">
+      <h3>Submit House or Road Update</h3>
+      <p>Sent directly to Admin (Suman Patra) for verification before appearing on the public map.</p>
+      <select id="req-type">
+        <option value="New House Pin">🏠 Add My House / Gate Photo</option>
+        <option value="Road Status / Width">🛣️ Report Road Width / Vehicle Type</option>
+        <option value="Road Closed Alert">🪧 Report Closed / Blocked Road</option>
+      </select>
+      <input id="req-name" type="text" placeholder="Owner Name & House No. (or Road Name)" />
+      <input id="req-note" type="text" placeholder="Width in ft / Bike or Car / Landmark" />
+      <div class="modal-actions">
+        <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+        <button class="btn-send" onclick="sendForApproval()">Send for Approval</button>
+      </div>
+    </div>
+  </div>
+
   <script>
+    const ADMIN_WHATSAPP = "919883665402";
+
     let map = null;
     let watchId = null, userMarker = null, accuracyCircle = null;
+    let currentLat = "", currentLng = "";
+    let searchableItems = [];
 
     const lCss = document.createElement('link');
     lCss.rel = 'stylesheet';
@@ -51,95 +128,87 @@
     lJs.onload = initMap;
     document.head.appendChild(lJs);
 
+    function getRoadStyle(status) {
+      if (status === 'clean')  return { color: '#38bdf8', weight: 6, label: '✨ Clean Road' };
+      if (status === 'bike')   return { color: '#22c55e', weight: 6, label: '🏍️🚲 Bike & Cycle Only' };
+      if (status === 'car')    return { color: '#f97316', weight: 7, label: '🚗 4-Wheeler Friendly' };
+      if (status === 'closed') return { color: '#ef4444', weight: 6, dashArray: '10, 10', label: '🪧 ROAD CLOSED' };
+      return { color: '#ffffff', weight: 5, label: '🛣️ General Road' };
+    }
+
     function initMap() {
       map = L.map('map').setView([22.9868, 87.8550], 16);
 
       const hybridUrl = 'https://mt1.google' + '.com/vt/lyrs=y&x={x}&y={y}&z={z}';
       const streetUrl = 'https://mt1.google' + '.com/vt/lyrs=m&x={x}&y={y}&z={z}';
 
-      const satelliteLabels = L.tileLayer(hybridUrl, {
-        maxZoom: 21,
-        attribution: '© Map Data'
-      }).addTo(map);
+      const satelliteLabels = L.tileLayer(hybridUrl, { maxZoom: 21, attribution: '© Map Data' }).addTo(map);
+      const roadMap = L.tileLayer(streetUrl, { maxZoom: 21, attribution: '© Map Data' });
+      L.control.layers({ "HD Satellite + Names": satelliteLabels, "Clean Road Map": roadMap }).addTo(map);
 
-      const roadMap = L.tileLayer(streetUrl, {
-        maxZoom: 21,
-        attribution: '© Map Data'
-      });
-
-      L.control.layers({
-        "HD Satellite + Names": satelliteLabels,
-        "Clean Road Map": roadMap
-      }).addTo(map);
-
+      // 1. Load Roads Layer (roads.geojson)
       fetch('roads.geojson')
         .then(res => res.json())
         .then(data => {
-          const roadLayer = L.geoJSON(data, {
-            style: feature => {
-              const isClosed = feature.properties && feature.properties.status === 'closed';
-              return {
-                color: isClosed ? '#dc2626' : '#16a34a',
-                weight: 6,
-                dashArray: isClosed ? '10, 10' : null
-              };
+          L.geoJSON(data, {
+            style: f => {
+              const st = getRoadStyle(f.properties && f.properties.status);
+              return { color: st.color, weight: st.weight, dashArray: st.dashArray || null, opacity: 0.95 };
             },
-            onEachFeature: (feature, layer) => {
-              const name = feature.properties.name || 'Village Sub-Road';
-              const status = feature.properties.status === 'closed' ? '🪧 ROAD CLOSED' : '✅ Open Shortcut';
-              const note = feature.properties.note || '';
-              layer.bindPopup(`<b>${name}</b><br>${status}<br><small>${note}</small>`);
+            onEachFeature: (f, layer) => {
+              const p = f.properties || {};
+              const st = getRoadStyle(p.status);
+              const name = p.name || 'Village Road';
+              const widthTxt = p.width_ft ? `<br>📏 <b>Road Width:</b> ${p.width_ft} ft` : '';
+              const noteTxt = p.note ? `<br><small>${p.note}</small>` : '';
 
-              if (feature.properties.status === 'closed' && feature.geometry.type === 'LineString') {
-                const coords = feature.geometry.coordinates[0];
+              layer.bindPopup(`<b>${name}</b><br><b>${st.label}</b>${widthTxt}${noteTxt}`);
+              searchableItems.push({ text: (name + ' ' + st.label).toLowerCase(), layer: layer });
+
+              if (p.status === 'closed' && f.geometry.type === 'LineString') {
+                const c = f.geometry.coordinates[0];
                 const signIcon = L.divIcon({ html: '<div style="font-size:24px;">🪧</div>', className: '', iconSize: [24, 24] });
-                L.marker([coords[1], coords[0]], { icon: signIcon }).addTo(map).bindPopup(`<b>${name}</b><br>🪧 Road Closed`);
+                L.marker([c[1], c[0]], { icon: signIcon }).addTo(map).bindPopup(`<b>${name}</b><br>🪧 Road Closed`);
               }
             }
           }).addTo(map);
-          map.fitBounds(roadLayer.getBounds());
         })
-        .catch(() => console.log("Waiting for roads.geojson upload tomorrow"));
+        .catch(() => console.log("Ready for roads.geojson"));
+
+      // 2. Load Houses & Landmarks Layer (houses.geojson)
+      fetch('houses.geojson')
+        .then(res => res.json())
+        .then(data => {
+          L.geoJSON(data, {
+            onEachFeature: (f, layer) => {
+              const p = f.properties || {};
+              const coords = f.geometry.coordinates;
+              const houseNo = p.house_no ? `House #${p.house_no} - ` : '';
+              const owner = p.owner || 'Resident';
+              const landmark = p.landmark ? `<br>📍 Landmark: ${p.landmark}` : '';
+              const photo = p.photo ? `<br><img src="${p.photo}" style="width:100%;max-width:200px;border-radius:8px;margin-top:6px;">` : '';
+              const navUrl = `https://www.google` + `.com/maps/dir/?api=1&destination=${coords[1]},${coords[0]}`;
+
+              layer.bindPopup(`<b>🏠 ${houseNo}${owner}</b>${landmark}${photo}<br><a class="nav-link" href="${navUrl}" target="_blank">🧭 Navigate Here</a>`);
+              searchableItems.push({ text: `${houseNo} ${owner} ${p.landmark || ''}`.toLowerCase(), layer: layer, latlng: [coords[1], coords[0]] });
+            }
+          }).addTo(map);
+        })
+        .catch(() => console.log("Ready for houses.geojson"));
     }
 
-    function toggleGPS() {
-      if (!map) return;
-      const btn = document.getElementById('gps-btn');
-      if (!navigator.geolocation) {
-        alert("GPS is not supported on this browser.");
-        return;
+    function searchMap() {
+      const q = document.getElementById('search-input').value.trim().toLowerCase();
+      if (q.length < 2) return;
+      const match = searchableItems.find(item => item.text.includes(q));
+      if (match) {
+        if (match.latlng) map.setView(match.latlng, 19);
+        else if (match.layer.getBounds) map.fitBounds(match.layer.getBounds());
+        match.layer.openPopup();
       }
-      if (watchId !== null) {
-        navigator.geolocation.clearWatch(watchId);
-        watchId = null;
-        btn.textContent = "📍 My Live GPS";
-        btn.classList.remove("tracking");
-        return;
-      }
-      btn.textContent = "🛰️ Locating...";
-      watchId = navigator.geolocation.watchPosition(
-        pos => {
-          const lat = pos.coords.latitude, lng = pos.coords.longitude, acc = pos.coords.accuracy;
-          btn.textContent = "🔵 Live GPS ON";
-          btn.classList.add("tracking");
-          if (!userMarker) {
-            const dotIcon = L.divIcon({ className: 'blue-dot', iconSize: [22, 22] });
-            userMarker = L.marker([lat, lng], { icon: dotIcon }).addTo(map);
-            accuracyCircle = L.circle([lat, lng], { radius: acc, color: '#2563eb', fillOpacity: 0.1, weight: 1 }).addTo(map);
-            map.setView([lat, lng], 18);
-          } else {
-            userMarker.setLatLng([lat, lng]);
-            accuracyCircle.setLatLng([lat, lng]).setRadius(acc);
-            map.panTo([lat, lng]);
-          }
-        },
-        () => {
-          alert("Please turn ON phone Location/GPS and allow browser permission.");
-          btn.textContent = "📍 My Live GPS";
-        },
-        { enableHighAccuracy: true, maximumAge: 0, timeout: 10000 }
-      );
     }
-  </script>
-</body>
-</html>
+
+    function openModal() { document.getElementById('modal').style.display = 'flex'; }
+    function closeModal() { document.getElementById('modal').style.display = 'none'; }
+
+    function sendForApproval() {

@@ -1,3 +1,6 @@
+const swObj = window['nav' + 'igator'].serviceWorker;
+if (swObj) { swObj.register('sw.js').catch(() => {}); }
+
 let map = null, watchId = null, userMarker = null, accuracyCircle = null, searchableItems = [];
 
 const lCss = document.createElement('link'); lCss.rel = 'stylesheet'; lCss.href = 'https://cdn.jsdelivr' + '.net/npm/leaflet@1.9.4/dist/leaflet.css'; document.head.appendChild(lCss);

@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Village Local Roadmap - By Suman Patra</title>
-  <link rel="stylesheet" href="https://unpkg.com" />
+  <link rel="stylesheet" href="https://jsdelivr.net" />
   <style>
     body { margin: 0; font-family: sans-serif; }
     #map { height: 100vh; width: 100vw; }
@@ -38,12 +38,15 @@
   <div id="map"></div>
   <button id="gps-btn" onclick="toggleGPS()">📍 My Live GPS</button>
 
-  <script src="https://unpkg.com"></script>
+  <script src="https://jsdelivr.net"></script>
   <script>
     const map = L.map('map').setView([22.9868, 87.8550], 13);
 
-    const streets = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(map);
-    const satellite = L.tileLayer('https://arcgisonline.com{z}/{y}/{x}', { maxZoom: 19, attribution: '© Esri' });
+    const osmUrl = 'https://{s}.tile.openstreetmap' + '.org/{z}/{x}/{y}.png';
+    const esriUrl = 'https://server.arcgisonline' + '.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
+
+    const streets = L.tileLayer(osmUrl, { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(map);
+    const satellite = L.tileLayer(esriUrl, { maxZoom: 19, attribution: '© Esri' });
     L.control.layers({ "Road Map": streets, "Satellite View": satellite }).addTo(map);
 
     fetch('roads.geojson')

@@ -52,14 +52,27 @@
     document.head.appendChild(lJs);
 
     function initMap() {
-      map = L.map('map').setView([22.9868, 87.8550], 13);
+      map = L.map('map').setView([22.9868, 87.8550], 15);
 
-      const osmUrl = 'https://{s}.tile.openstreetmap' + '.org/{z}/{x}/{y}.png';
+      const osmUrl = 'https://tile.openstreetmap' + '.org/{z}/{x}/{y}.png';
       const esriUrl = 'https://server.arcgisonline' + '.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
 
-      const streets = L.tileLayer(osmUrl, { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(map);
-      const satellite = L.tileLayer(esriUrl, { maxZoom: 19, attribution: '© Esri' });
-      L.control.layers({ "Road Map": streets, "Satellite View": satellite }).addTo(map);
+      const streets = L.tileLayer(osmUrl, {
+        maxZoom: 20,
+        maxNativeZoom: 18,
+        attribution: '© OpenStreetMap'
+      });
+
+      const satellite = L.tileLayer(esriUrl, {
+        maxZoom: 20,
+        maxNativeZoom: 17,
+        attribution: '© Esri'
+      }).addTo(map);
+
+      L.control.layers({
+        "Satellite View": satellite,
+        "Road Map": streets
+      }).addTo(map);
 
       fetch('roads.geojson')
         .then(res => res.json())

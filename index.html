@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Village Local Roadmap - By Suman Patra</title>
+  <link rel="stylesheet" href="https://unpkg.com" />
+  <style>
+    body { margin: 0; font-family: sans-serif; }
+    #map { height: 100vh; width: 100vw; }
+    #gps-btn {
+      position: fixed;
+      bottom: 25px;
+      right: 15px;
+      z-index: 1000;
+      background: #2563eb;
+      color: white;
+      border: none;
+      padding: 14px 18px;
+      border-radius: 50px;
+      font-size: 16px;
+      font-weight: bold;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+      cursor: pointer;
+    }
+    #gps-btn.tracking { background: #16a34a; }
+    .blue-dot {
+      width: 16px;
+      height: 16px;
+      background: #2563eb;
+      border: 3px solid white;
+      border-radius: 50%;
+      box-shadow: 0 0 10px rgba(37, 99, 235, 0.8);
+    }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+  <button id="gps-btn" onclick="toggleGPS()">📍 My Live GPS</button>
+
+  <script src="https://unpkg.com"></script>
+  <script>
+    const map = L.map('map').setView([22.9868, 87.8550], 13);
+
+    const streets = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(map);
+    const satellite = L.tileLayer('https://arcgisonline.com{z}/{y}/{x}', { maxZoom: 19, attribution: '© Esri' });
+    L.control.layers({ "Road Map": streets, "Satellite View": satellite }).addTo(map);
+
+    fetch('roads.geojson')
+      .then(res => res.json())
+      .then(data => {
+        const roadLayer = L.geoJSON(data, {
+          style: feature => {
+            const isClosed = feature.properties && feature.properties.status === 'closed';
+            return {
+              color: isClosed ? '#dc2626' : '#16a34a',
+              weight: 6,
+              dashArray: isClosed ? '10, 10' : null
+            };
+          },
+          onEachFeature: (feature, layer) => {
+            const name = feature.properties.name || 'Village Sub-Road';
+            const status = feature.properties.status === 'closed' ? '🪧 ROAD CLOSED' : '✅ Open Shortcut';
+            const note = feature.properties.note || '';
+            layer.bindPopup(`<b>${name}</b><br>${status}<br><small>${note}</small>`);
+
+            if (feature.properties.status === 'closed' && feature.geometry.type === 'LineString') {
+              const coords = feature.geometry.coordinates[0];
+              const signIcon = L.divIcon({ html: '<div style="font-size:24px;">🪧</div>', className: '', iconSize: [24, 24] });
+              L.marker([coords[1], coords[0]], { icon: signIcon }).addTo(map).bindPopup(`<b>${name}</b><br>🪧 Road Closed`);
+            }
+          }
+        }).addTo(map);
+        map.fitBounds(roadLayer.getBounds());
+      })
+      .catch(() => console.log("Waiting for roads.geojson upload tomorrow"));
+
+    let watchId = null, userMarker = null, accuracyCircle = null;
+
+    function toggleGPS() {
+      const btn = document.getElementById('gps-btn');
+      if (!navigator.geolocation) {
+        alert("GPS is not supported on this browser.");
+        return;
+      }
+      if (watchId !== null) {
+        navigator.geolocation.clearWatch(watchId);
+        watchId = null;
+        btn.textContent = "📍 My Live GPS";
+        btn.classList.remove("tracking");
+        return;
+      }
+      btn.textContent = "🛰️ Locating...";
+      watchId = navigator.geolocation.watchPosition(
+        pos => {
+          const lat = pos.coords.latitude, lng = pos.coords.longitude, acc = pos.coords.accuracy;
+          btn.textContent = "🔵 Live GPS ON";
+          btn.classList.add("tracking");
+          if (!userMarker) {
+            const dotIcon = L.divIcon({ className: 'blue-dot', iconSize: [22, 22] });
+            userMarker = L.marker([lat, lng], { icon: dotIcon }).addTo(map);
+            accuracyCircle = L.circle([lat, lng], { radius: acc, color: '#2563eb', fillOpacity: 0.1, weight: 1 }).addTo(map);
+            map.setView([lat, lng], 17);
+          } else {
+            userMarker.setLatLng([lat, lng]);
+            accuracyCircle.setLatLng([lat, lng]).setRadius(acc);
+            map.panTo([lat, lng]);
+          }
+        },
+        () => {
+          alert("Please turn ON phone Location/GPS and allow browser permission.");
+          btn.textContent = "📍 My Live GPS";
+        },
+        { enableHighAccuracy: true, maximumAge: 0, timeout: 10000 }
+      );
+    }
+  </script>
+</body>
+</html>

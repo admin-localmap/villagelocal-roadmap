@@ -18,6 +18,7 @@ body { margin: 0; font-family: sans-serif; overflow: hidden; }
 #modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 2000; align-items: center; justify-content: center; padding: 16px; }
 .modal-card { background: white; width: 100%; max-width: 360px; border-radius: 14px; padding: 18px; box-shadow: 0 10px 25px rgba(0,0,0,0.4); }
 .modal-card input, .modal-card select { width: 100%; box-sizing: border-box; padding: 11px; margin-bottom: 10px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; }
+.photo-tip { background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; padding: 8px 10px; border-radius: 8px; font-size: 12px; margin-bottom: 10px; }
 .modal-actions { display: flex; gap: 8px; }
 .btn-send { flex: 1; background: #16a34a; color: white; border: none; padding: 12px; border-radius: 8px; font-weight: bold; }
 .btn-cancel { background: #e5e7eb; color: #111827; border: none; padding: 12px 14px; border-radius: 8px; font-weight: bold; }
@@ -26,7 +27,7 @@ body { margin: 0; font-family: sans-serif; overflow: hidden; }
 </style>
 </head>
 <body>
-<div id="search-box"><input id="search-input" type="text" placeholder="🔍 Search Owner, House No, or Road..." onkeyup="searchMap()" /></div>
+<div id="search-box"><input id="search-input" type="text" placeholder="🔍 Search Owner, House No, Place, or Road..." onkeyup="searchMap()" /></div>
 <div id="map"></div>
 <div id="legend-popup">
   <div style="font-weight:bold;margin-bottom:4px;border-bottom:1px solid #374151;padding-bottom:4px;">🛣️ Road Color Guide</div>
@@ -41,18 +42,22 @@ body { margin: 0; font-family: sans-serif; overflow: hidden; }
 <button id="gps-btn" onclick="toggleGPS()">📍 My Live GPS</button>
 <div id="modal">
   <div class="modal-card">
-    <h3 style="margin:0 0 6px;">Submit House or Road Update</h3>
-    <p style="margin:0 0 12px;font-size:12px;color:#4b5563;">Sent to Admin (Suman Patra) on WhatsApp for verification before appearing on the map.</p>
-    <select id="req-type">
-      <option value="New House Pin">🏠 Add My House / Gate Photo</option>
-      <option value="Road Status / Width">🛣️ Report Road Width / Vehicle Type</option>
-      <option value="Road Closed Alert">🪧 Report Closed / Blocked Road</option>
+    <h3 style="margin:0 0 6px;">Submit Update for Approval</h3>
+    <p style="margin:0 0 10px;font-size:12px;color:#4b5563;">Verified by Admin (Suman Patra) before publishing on the map.</p>
+    <select id="req-type" onchange="updateFormFields()">
+      <option value="house">🏠 Add My House / Gate Photo</option>
+      <option value="place">🏪 Add Missing Place (Tea Shop, School, Landmark)</option>
+      <option value="closed">🪧 Report Road Closed</option>
     </select>
-    <input id="req-name" type="text" placeholder="Owner Name & House No. (or Road Name)" />
-    <input id="req-note" type="text" placeholder="Width in ft / Bike or Car / Landmark" />
+    <div id="dynamic-fields">
+      <input id="f1" type="text" placeholder="Owner Name *" />
+      <input id="f2" type="text" placeholder="House Number (if any)" />
+      <input id="f3" type="text" placeholder="Nearest Landmark (Temple, Pond, Club...)" />
+      <div class="photo-tip">📸 <b>Gate Photo:</b> After tapping Send, attach your front gate/house photo right inside WhatsApp!</div>
+    </div>
     <div class="modal-actions">
       <button class="btn-cancel" onclick="closeModal()">Cancel</button>
-      <button class="btn-send" onclick="sendForApproval()">📲 Send via WhatsApp</button>
+      <button class="btn-send" id="send-btn" onclick="sendForApproval()">📲 Send via WhatsApp</button>
     </div>
   </div>
 </div>

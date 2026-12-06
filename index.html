@@ -40,12 +40,10 @@ body { margin: 0; font-family: sans-serif; overflow: hidden; }
 <button id="sos-btn" onclick="openSOS()">🚨 SOS</button>
 <button id="suggest-btn" onclick="openModal()">➕ Suggest Update</button>
 <button id="gps-btn" onclick="toggleGPS()">📍 My Live GPS</button>
-
-<!-- Suggest Update Modal -->
 <div id="modal" class="modal-bg">
   <div class="modal-card">
     <h3 id="m-title" style="margin:0 0 6px;">Submit Update for Approval</h3>
-    <p id="m-sub" style="margin:0 0 10px;font-size:12px;color:#4b5563;">Verified by Admin (Suman Patra) before publishing on the map.</p>
+    <p id="m-sub" style="margin:0 0 10px;font-size:12px;color:#4b5563;">Verified by Admin (Suman Patra) before publishing.</p>
     <select id="req-type" onchange="updateFormFields()"></select>
     <div id="dynamic-fields"></div>
     <div class="modal-actions">
@@ -54,12 +52,10 @@ body { margin: 0; font-family: sans-serif; overflow: hidden; }
     </div>
   </div>
 </div>
-
-<!-- Emergency SOS Modal -->
 <div id="sos-modal" class="modal-bg">
   <div class="modal-card">
     <h3 id="sos-title" style="margin:0 0 6px;color:#dc2626;">🚨 Emergency Help & SOS</h3>
-    <p id="sos-sub" style="margin:0 0 12px;font-size:12px;color:#4b5563;">Tap to call free emergency services or share your live GPS location on WhatsApp.</p>
+    <p id="sos-sub" style="margin:0 0 12px;font-size:12px;color:#4b5563;">Call free emergency numbers or share live GPS on WhatsApp.</p>
     <a class="sos-link" href="tel:112" style="background:#dc2626;" id="sos-112">📞 Call 112 (Police / Fire / Emergency)</a>
     <a class="sos-link" href="tel:108" style="background:#ea580c;" id="sos-108">🚑 Call 108 (Free Ambulance)</a>
     <a class="sos-link" href="tel:1098" style="background:#2563eb;" id="sos-1098">👶 Call 1098 (Child Helpline)</a>
@@ -67,8 +63,7 @@ body { margin: 0; font-family: sans-serif; overflow: hidden; }
     <button class="btn-cancel" style="width:100%;margin-top:4px;" id="sos-close" onclick="closeSOS()">Close</button>
   </div>
 </div>
-
+<script src="lang.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
-

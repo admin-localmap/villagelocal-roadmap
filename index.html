@@ -5,49 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Local Village Roadmap - By Suman Patra</title>
 <link rel="manifest" href="manifest.json">
-<style>
-body { margin: 0; font-family: sans-serif; overflow: hidden; background: #091326; }
-#splash { position: fixed; inset: 0; z-index: 9999; background: #091326; transition: opacity 0.6s ease; }
-#splash img { width: 100%; height: 100%; object-fit: cover; display: block; }
-#creator { position: fixed; inset: 0; z-index: 9998; background: #091326; transition: opacity 0.6s ease; }
-#creator img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.creator-banner { position: absolute; bottom: 0; left: 0; right: 0; background: linear-gradient(to top, rgba(9,19,38,0.95) 20%, rgba(9,19,38,0.65) 70%, transparent); padding: 40px 20px 28px; text-align: center; }
-.creator-banner h2 { color: #ffffff; margin: 0 0 4px; font-size: 24px; text-shadow: 0 2px 8px rgba(0,0,0,0.8); }
-.creator-banner p { color: #38bdf8; margin: 0; font-size: 14px; font-weight: bold; }
-.spinner-ring { position: absolute; top: 72.5%; left: 50%; width: 58px; height: 58px; margin-left: -34px; margin-top: -34px; border: 5px solid rgba(56,189,248,0.25); border-top: 5px solid #ffffff; border-right: 5px solid #38bdf8; border-radius: 50%; box-shadow: 0 0 20px #38bdf8; animation: spin 0.9s linear infinite; }
-@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-.loading-txt { position: absolute; top: 79.2%; left: 50%; transform: translate(-50%,-50%); background: rgba(10,25,55,0.92); padding: 4px 16px; border-radius: 20px; color: #ffffff; font-size: 20px; font-weight: bold; white-space: nowrap; box-shadow: 0 0 12px rgba(0,0,0,0.8); }
-.dot { display: inline-block; opacity: 0; animation: dotJump 1.6s infinite; margin-left: 2px; }
-.d1 { animation-delay: 0s; } .d2 { animation-delay: 0.35s; } .d3 { animation-delay: 0.7s; }
-@keyframes dotJump { 0%,10% { opacity: 0; transform: translateY(0); } 25%,70% { opacity: 1; transform: translateY(-6px); } 85%,100% { opacity: 0; transform: translateY(0); } }
-#map { height: 100vh; width: 100vw; background: #1f2937; }
-#top-bar { position: fixed; top: 12px; left: 50px; right: 50px; z-index: 1000; display: flex; gap: 5px; }
-#search-input { flex: 1; padding: 10px 12px; border-radius: 25px; border: none; font-size: 14px; box-shadow: 0 3px 10px rgba(0,0,0,0.35); outline: none; min-width: 0; }
-#lang-btn, #ref-btn { background: #111827; color: #fbbf24; border: 1px solid #4b5563; padding: 0 11px; border-radius: 25px; font-weight: bold; font-size: 13px; box-shadow: 0 3px 10px rgba(0,0,0,0.35); white-space: nowrap; cursor: pointer; }
-#ref-btn { color: #38bdf8; font-size: 15px; }
-#ref-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-#guide-btn { position: fixed; bottom: 76px; left: 12px; z-index: 1000; background: #1f2937; color: white; border: 1px solid #4b5563; padding: 10px 14px; border-radius: 50px; font-size: 13px; font-weight: bold; box-shadow: 0 4px 12px rgba(0,0,0,0.35); }
-#sos-btn { position: fixed; bottom: 76px; right: 12px; z-index: 1000; background: #dc2626; color: white; border: 2px solid #fecaca; padding: 10px 14px; border-radius: 50px; font-size: 13px; font-weight: bold; box-shadow: 0 4px 12px rgba(0,0,0,0.45); }
-#legend-popup { display: none; position: fixed; bottom: 122px; left: 12px; z-index: 1001; background: rgba(17,24,39,0.95); color: white; padding: 12px 14px; border-radius: 12px; font-size: 13px; line-height: 1.8; box-shadow: 0 6px 18px rgba(0,0,0,0.5); border: 1px solid #374151; }
-.dot-line { display: inline-block; width: 18px; height: 4px; margin-right: 8px; vertical-align: middle; border-radius: 2px; }
-#suggest-btn { position: fixed; bottom: 20px; left: 12px; z-index: 1000; background: #111827; color: white; border: 1px solid #4b5563; padding: 13px 15px; border-radius: 50px; font-size: 14px; font-weight: bold; box-shadow: 0 4px 12px rgba(0,0,0,0.35); }
-#gps-btn { position: fixed; bottom: 20px; right: 12px; z-index: 1000; background: #2563eb; color: white; border: none; padding: 13px 16px; border-radius: 50px; font-size: 14px; font-weight: bold; box-shadow: 0 4px 12px rgba(0,0,0,0.35); }
-#gps-btn.tracking { background: #16a34a; }
-.modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 2000; align-items: center; justify-content: center; padding: 16px; }
-.modal-card { background: white; width: 100%; max-width: 360px; max-height: 85vh; overflow-y: auto; border-radius: 14px; padding: 18px; box-shadow: 0 10px 25px rgba(0,0,0,0.4); }
-.modal-card input, .modal-card select { width: 100%; box-sizing: border-box; padding: 11px; margin-bottom: 10px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; }
-.photo-tip { background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; padding: 8px 10px; border-radius: 8px; font-size: 12px; margin-bottom: 10px; }
-.modal-actions { display: flex; gap: 8px; }
-.btn-send { flex: 1; background: #16a34a; color: white; border: none; padding: 12px; border-radius: 8px; font-weight: bold; }
-.btn-cancel { background: #e5e7eb; color: #111827; border: none; padding: 12px 14px; border-radius: 8px; font-weight: bold; }
-.sos-link { display: block; text-align: center; text-decoration: none; padding: 11px; border-radius: 10px; font-weight: bold; font-size: 14px; margin-bottom: 8px; color: white; border: none; width: 100%; box-sizing: border-box; }
-.drv-box { display: none; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 8px; margin-bottom: 8px; }
-.drv-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 6px; border-bottom: 1px solid #e2e8f0; font-size: 13px; }
-.drv-row:last-child { border-bottom: none; }
-.call-pill { background: #16a34a; color: white; text-decoration: none; padding: 6px 11px; border-radius: 20px; font-weight: bold; font-size: 12px; white-space: nowrap; }
-.blue-dot { width: 16px; height: 16px; background: #2563eb; border: 3px solid white; border-radius: 50%; box-shadow: 0 0 10px rgba(37,99,235,0.9); }
-.nav-link { display: inline-block; margin-top: 8px; background: #16a34a; color: white !important; text-decoration: none; padding: 6px 12px; border-radius: 6px; font-weight: bold; font-size: 13px; }
-</style>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div id="splash">
@@ -64,16 +22,20 @@ body { margin: 0; font-family: sans-serif; overflow: hidden; background: #091326
   </div>
 </div>
 <div id="top-bar">
-  <input id="search-input" type="text" placeholder="🔍 Search Owner, House, Place..." onkeyup="searchMap()" />
-  <button id="ref-btn" onclick="refreshMapData()" title="Refresh Map Data">🔄</button>
+  <div class="search-wrap">
+    <input id="search-input" type="text" placeholder="Search Owner, House, Place..." onkeyup="searchMap()" />
+    <button id="ref-btn" type="button" onclick="refreshMapData()" title="Refresh Map Data">
+      <svg id="ref-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+    </button>
+  </div>
   <button id="lang-btn" onclick="toggleLang()">বাংলা</button>
 </div>
 <div id="map"></div>
 <div id="legend-popup"></div>
-<button id="guide-btn" onclick="toggleLegend()">🗺️ Road Guide</button>
-<button id="sos-btn" onclick="openSOS()">🚨 SOS</button>
-<button id="suggest-btn" onclick="openModal()">➕ Suggest Update</button>
-<button id="gps-btn" onclick="toggleGPS()">📍 My Live GPS</button>
+<button id="guide-btn" class="left-btn" onclick="toggleLegend()">Road Guide</button>
+<button id="suggest-btn" class="left-btn" onclick="openModal()">Suggest Update</button>
+<button id="sos-btn" class="right-btn" onclick="openSOS()">SOS Alert</button>
+<button id="gps-btn" class="right-btn" onclick="toggleGPS()">My Live GPS</button>
 <div id="modal" class="modal-bg">
   <div class="modal-card">
     <h3 id="m-title" style="margin:0 0 6px;">Submit Update for Approval</h3>

@@ -17,7 +17,7 @@ body { margin: 0; font-family: sans-serif; overflow: hidden; background: #091326
 #top-bar { position: fixed; top: 12px; left: 50px; right: 12px; z-index: 1000; display: flex; gap: 8px; align-items: center; }
 .search-wrap { flex: 1; display: flex; align-items: center; background: #ffffff; border-radius: 25px; padding: 3px 4px 3px 14px; box-shadow: 0 3px 10px rgba(0,0,0,0.35); min-width: 0; }
 #search-input { flex: 1; border: none; background: transparent; font-size: 14px; outline: none; min-width: 0; padding: 7px 0; color: #111827; }
-#ref-btn { width: 34px; height: 34px; border-radius: 50%; border: none; background: #f1f5f9; color: #2563eb; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+#ref-btn { width: 34px; height: 34px; border-radius: 50%; border: 1px solid #fde68a; background: #fef3c7; color: #d97706; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
 #ref-btn:disabled { opacity: 0.5; }
 .spin-icon { animation: spin 0.8s linear infinite; }
 #lang-btn { background: #111827; color: #fbbf24; border: 1px solid #4b5563; height: 40px; padding: 0 13px; border-radius: 25px; font-weight: bold; font-size: 13px; box-shadow: 0 3px 10px rgba(0,0,0,0.35); white-space: nowrap; cursor: pointer; }

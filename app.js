@@ -61,7 +61,7 @@ function refreshMapData() {
     loadMapData(true);
     svg.classList.remove('spin-icon');
     btn.style.color = '#16a34a';
-    setTimeout(() => { btn.style.color = '#4b5563'; btn.disabled = false; }, 2000);
+    setTimeout(() => { btn.style.color = '#d97706'; btn.disabled = false; }, 2000);
   }, 3000);
 }
 

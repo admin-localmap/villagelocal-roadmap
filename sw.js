@@ -1,10 +1,12 @@
-const CACHE_NAME = 'teskona-map-v1';
+const CACHE_NAME = 'teskona-map-v2';
 const CORE_FILES = [
   './',
   './index.html',
+  './style.css',
   './lang.js',
   './ui.js',
   './app.js',
+  './manifest.json',
   './splash.jpg',
   './creator.jpg'
 ];
@@ -14,9 +16,17 @@ self.addEventListener('install', e => {
   self.skipWaiting();
 });
 
+self.addEventListener('activate', e => {
+  e.waitUntil(
+    caches.keys().then(keys => Promise.all(
+      keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k))
+    ))
+  );
+  self.clients.claim();
+});
+
 self.addEventListener('fetch', e => {
   const url = e.request.url;
-  // Always try network first for roads/houses so updates appear when online, fallback to offline cache
   if (url.includes('.geojson')) {
     e.respondWith(
       fetch(e.request).then(res => {
@@ -27,7 +37,6 @@ self.addEventListener('fetch', e => {
     );
     return;
   }
-  // Cache-first for app files, Leaflet, and viewed map tiles
   e.respondWith(
     caches.match(e.request).then(cached => cached || fetch(e.request).then(res => {
       if (res.status === 200) {

@@ -7,11 +7,11 @@ const lCss = document.createElement('link'); lCss.rel = 'stylesheet'; lCss.href 
 const lJs = document.createElement('script'); lJs.src = 'https://cdn.jsdelivr' + '.net/npm/leaflet@1.9.4/dist/leaflet.js'; lJs.onload = () => { applyLang(); initMap(); }; document.head.appendChild(lJs);
 
 function getRoadStyle(s) {
-  if (s === 'clean') return { color: '#38bdf8', weight: 6, label: '✨ Clean Road' };
-  if (s === 'bike') return { color: '#22c55e', weight: 6, label: '🏍️🚲 Bike & Cycle Only' };
-  if (s === 'car') return { color: '#f97316', weight: 7, label: '🚗 4-Wheeler Friendly' };
-  if (s === 'closed') return { color: '#ef4444', weight: 6, dashArray: '10, 10', label: '🪧 ROAD CLOSED' };
-  return { color: '#ffffff', weight: 5, label: '🛣️ General Road' };
+  if (s === 'clean') return { color: '#38bdf8', weight: 6, label: 'Clean / Paved Road' };
+  if (s === 'bike') return { color: '#22c55e', weight: 6, label: 'Bike & Cycle Only' };
+  if (s === 'car') return { color: '#f97316', weight: 7, label: '4-Wheeler Friendly' };
+  if (s === 'closed') return { color: '#ef4444', weight: 6, dashArray: '10, 10', label: 'ROAD CLOSED' };
+  return { color: '#ffffff', weight: 5, label: 'General Road' };
 }
 
 function loadMapData(bustCache) {
@@ -25,12 +25,13 @@ function loadMapData(bustCache) {
       style: f => { const st = getRoadStyle(f.properties && f.properties.status); return { color: st.color, weight: st.weight, dashArray: st.dashArray || null, opacity: 0.95 }; },
       onEachFeature: (f, l) => {
         const p = f.properties || {}, st = getRoadStyle(p.status), name = p.name || 'Village Road';
-        const w = p.width_ft ? '<br>📏 <b>Road Width:</b> ' + p.width_ft + ' ft' : '', n = p.note ? '<br><small>' + p.note + '</small>' : '';
+        const w = p.width_ft ? '<br><b>Road Width:</b> ' + p.width_ft + ' ft' : '', n = p.note ? '<br><small>' + p.note + '</small>' : '';
         l.bindPopup('<b>' + name + '</b><br><b>' + st.label + '</b>' + w + n);
         searchableItems.push({ text: (name + ' ' + st.label).toLowerCase(), layer: l });
         if (p.status === 'closed' && f.geometry.type === 'LineString') {
-          const c = f.geometry.coordinates.at(0), ic = L.divIcon({ html: '<div style="font-size:24px;">🪧</div>', className: '', iconSize: new Array(24, 24) });
-          L.marker(new Array(c.at(1), c.at(0)), { icon: ic }).addTo(dataLayer).bindPopup('<b>' + name + '</b><br>🪧 Road Closed' + n);
+          const c = f.geometry.coordinates.at(0);
+          const ic = L.divIcon({ html: '<div style="background:#dc2626;color:#fff;font-size:10px;font-weight:bold;padding:2px 5px;border-radius:4px;border:1px solid #fff;white-space:nowrap;">CLOSED</div>', className: '', iconSize: new Array(46, 18) });
+          L.marker(new Array(c.at(1), c.at(0)), { icon: ic }).addTo(dataLayer).bindPopup('<b>' + name + '</b><br>Road Closed' + n);
         }
       }
     }).addTo(dataLayer);
@@ -40,10 +41,10 @@ function loadMapData(bustCache) {
     L.geoJSON(data, {
       onEachFeature: (f, l) => {
         const p = f.properties || {}, c = f.geometry.coordinates, lat = c.at(1), lng = c.at(0);
-        const hNo = p.house_no ? 'House #' + p.house_no + ' - ' : '', own = p.owner || 'Place', lm = p.landmark ? '<br>📍 ' + p.landmark : '';
+        const hNo = p.house_no ? 'House #' + p.house_no + ' - ' : '', own = p.owner || 'Place', lm = p.landmark ? '<br>Landmark: ' + p.landmark : '';
         const ph = p.photo ? '<br><img src="' + p.photo + '" style="width:100%;max-width:200px;border-radius:8px;margin-top:6px;">' : '';
         const nav = 'https://www.google' + '.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
-        l.bindPopup('<b>📍 ' + hNo + own + '</b>' + lm + ph + '<br><a class="nav-link" href="' + nav + '" target="_blank">🧭 Navigate Here</a>');
+        l.bindPopup('<b>' + hNo + own + '</b>' + lm + ph + '<br><a class="nav-link" href="' + nav + '" target="_blank">Navigate Here</a>');
         searchableItems.push({ text: (hNo + ' ' + own + ' ' + (p.landmark || '')).toLowerCase(), layer: l, latlng: new Array(lat, lng) });
       }
     }).addTo(dataLayer);
@@ -52,13 +53,15 @@ function loadMapData(bustCache) {
 
 function refreshMapData() {
   const btn = document.getElementById('ref-btn');
+  const svg = document.getElementById('ref-svg');
   if (btn.disabled) return;
   btn.disabled = true;
-  btn.textContent = "⏳";
+  svg.classList.add('spin-icon');
   setTimeout(() => {
     loadMapData(true);
-    btn.textContent = "✅";
-    setTimeout(() => { btn.textContent = "🔄"; btn.disabled = false; }, 2000);
+    svg.classList.remove('spin-icon');
+    btn.style.color = '#16a34a';
+    setTimeout(() => { btn.style.color = '#4b5563'; btn.disabled = false; }, 2000);
   }, 3000);
 }
 
